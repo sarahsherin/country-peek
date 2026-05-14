@@ -1,0 +1,60 @@
+/* Cards Grid */
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 1.5rem;
+  padding: 1rem 0;
+}
+
+/* Card */
+.card {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+}
+
+/* Flag */
+.card__flag {
+  width: 100%;
+  height: 160px;
+  object-fit: cover;
+}
+
+/* Card Body */
+.card__body {
+  padding: 1rem;
+}
+.card__name {
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+  color: #111;
+}
+.card__body p {
+  font-size: 0.875rem;
+  color: #555;
+  margin: 0.2rem 0;
+}
+.card__body p span {
+  font-weight: 600;
+  color: #333;
+}
+
+/* Status messages */
+.home__status {
+  padding: 2rem 0;
+  color: #888;
+  font-size: 1rem;
+}
+.home__status--error {
+  color: #c0392b;
+}
