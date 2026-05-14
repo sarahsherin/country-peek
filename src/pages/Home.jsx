@@ -1,43 +1,40 @@
 import { useState, useEffect } from 'react'
 import SearchBar from '../components/SearchBar'
 import CountryCard from '../components/CountryCard'
-import Loader from '../components/Loader'
 
 function Home() {
   const [query, setQuery] = useState('')
   const [countries, setCountries] = useState([])
   const [loading, setLoading] = useState(false)
-  const [error, setError] = useState('')
+  const [error, setError] = useState(null)
 
   useEffect(() => {
-    if (query.trim() === '') {
+    if (!query) {
       setCountries([])
+      setError(null)
       return
     }
 
-    const fetchCountries = async () => {
+    const timer = setTimeout(() => {
       setLoading(true)
-      setError('')
-      try {
-        const response = await fetch(
-          `https://restcountries.com/v3.1/name/${query}`
-        )
-        if (!response.ok) {
-          setCountries([])
-          setError('No countries found. Try a different search.')
-          return
-        }
-        const data = await response.json()
-        setCountries(data)
-      } catch (err) {
-        setError('Something went wrong. Please try again.')
-        setCountries([])
-      } finally {
-        setLoading(false)
-      }
-    }
 
-    const timer = setTimeout(fetchCountries, 500)
+      fetch(`https://restcountries.com/v3.1/name/${query}`)
+        .then((res) => {
+          if (!res.ok) throw new Error('No countries found.')
+          return res.json()
+        })
+        .then((data) => {
+          setCountries(data)
+          setError(null)
+        })
+        .catch((err) => {
+          setCountries([])
+          setError(err.message)
+        })
+        .finally(() => setLoading(false))
+
+    }, 400)
+
     return () => clearTimeout(timer)
 
   }, [query])
@@ -46,24 +43,27 @@ function Home() {
     <div className="home">
       <SearchBar query={query} onQueryChange={setQuery} />
 
-      {query === '' && (
-        <p className="home__placeholder">
+      {loading && (
+        <p className="home__status">Loading...</p>
+      )}
+
+      {error && (
+        <p className="home__status home__status--error">{error}</p>
+      )}
+
+      {!loading && !error && countries.length > 0 && (
+        <div className="cards-grid">
+          {countries.map((country) => (
+            <CountryCard key={country.cca3} country={country} />
+          ))}
+        </div>
+      )}
+
+      {!loading && !error && countries.length === 0 && query === '' && (
+        <p className="home__status">
           Start searching to explore countries.
         </p>
       )}
-
-      {loading && <Loader />}
-
-      {error && <p className="home__error">{error}</p>}
-
-      <div className="country-grid">
-        {countries.map((country) => (
-          <CountryCard
-            key={country.cca3}
-            country={country}
-          />
-        ))}
-      </div>
     </div>
   )
 }
